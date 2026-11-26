@@ -1,0 +1,32 @@
+{
+  "required": true,
+  "package": "com.pycodder.reanimated.mixin",
+  "client": [
+    "ScreenMixin",
+    "ScreenBackgroundMixin",
+    "ClickableWidgetMixin",
+    "AbstractSelectionListMixin",
+    "HandledScreenMixin",
+    "SlotWidgetMixin",
+    "RecipeBookWidgetMixin",
+    "LogoDrawerMixin",
+    "AdvancementTabMixin",
+    "CreativeTabButtonMixin",
+    "CreativeTabAdapterAccessor",
+    "MinecraftClientMixin",
+    "GuiGraphicsEntityMixin",
+    "DrawContextTooltipMixin",
+    "ToastEntryMixin",
+    "compat.EmiStackBatcherMixin",
+    "InGameHudMixin",
+    "TabNavigationWidgetMixin",
+    "TabManagerMixin",
+    "SliderWidgetMixin",
+    "CheckboxWidgetMixin",
+    "TextFieldWidgetMixin",
+    "ScreenKeysMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
