@@ -43,4 +43,36 @@ public final class TooltipAnim {
         float duration = Math.max(1f, ReAnimatedConfig.get().tooltipDurationMs);
         return Easing.clamp01((now - startTime) / duration);
     }
+
+    // Трансформация подсказки, которую наложили, но не сняли. Моды, заменяющие
+    // отрисовку подсказок (Obscure Tooltips, Tooltip Overhaul и им подобные), отменяют
+    // ванильный метод на входе — уже после нашего хука на HEAD, но до хука на RETURN.
+    // Без учёта трансформация оставалась бы до конца кадра, и всё, что рисуется после
+    // подсказки (список JEI, кнопки Inventory Profiles Next), дёргалось бы вместе с ней.
+    private static Object leakStack = null;
+    private static int leakDepth = 0;
+
+    /** Трансформация подсказки наложена на стек матриц {@code stack}. */
+    public static void pushed(Object stack) {
+        if (stack != leakStack) {
+            leakStack = stack;
+            leakDepth = 0;
+        }
+        leakDepth++;
+    }
+
+    /** Трансформация подсказки снята со стека {@code stack}. */
+    public static void popped(Object stack) {
+        if (stack == leakStack && leakDepth > 0) leakDepth--;
+    }
+
+    /**
+     * Осталась ли на {@code stack} неснятая трансформация подсказки. Если да, она
+     * считается снятой — вызывающий снимает её сам.
+     */
+    public static boolean takeLeak(Object stack) {
+        if (stack != leakStack || leakDepth <= 0) return false;
+        leakDepth--;
+        return true;
+    }
 }
