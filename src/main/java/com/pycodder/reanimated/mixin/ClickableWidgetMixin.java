@@ -109,6 +109,7 @@ public abstract class ClickableWidgetMixin implements CascadeTarget {
     private void reanimated$preRender(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         reanimated$pushed = 0;
         reanimated$savedAlpha = -1f;
+        if (Anim.screenTurnedOff()) return;
         if ((Object) this instanceof AbstractContainerWidget) {
             reanimated$applyTabSwitch(graphics);
             reanimated$freezeFrame(graphics);
