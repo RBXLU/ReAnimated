@@ -105,6 +105,7 @@ public abstract class ClickableWidgetMixin implements CascadeTarget {
     private void reanimated$preRender(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         reanimated$pushed = 0;
         reanimated$savedAlpha = -1f;
+        if (Anim.screenTurnedOff()) return;
         if ((Object) this instanceof net.minecraft.client.gui.widget.ContainerWidget) {
             reanimated$applyTabSwitch(context);
             reanimated$freezeFrame(context);
