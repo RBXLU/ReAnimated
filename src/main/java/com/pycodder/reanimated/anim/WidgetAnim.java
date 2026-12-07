@@ -17,7 +17,7 @@ public final class WidgetAnim {
     private static final float DRAG_BOOST = 2.5f;
 
     public static boolean enabled() {
-        return ReAnimatedConfig.get().widgetsEnabled;
+        return ReAnimatedConfig.get().widgetsEnabled && !Anim.screenTurnedOff();
     }
 
     /** Масштаб отметки чекбокса через {@code sinceMs} после переключения; 1 — покой. */

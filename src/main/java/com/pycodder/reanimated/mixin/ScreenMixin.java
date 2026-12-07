@@ -2,6 +2,7 @@ package com.pycodder.reanimated.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.pycodder.reanimated.anim.Anim;
+import com.pycodder.reanimated.anim.TooltipAnim;
 import com.pycodder.reanimated.anim.ScreenNav;
 import com.pycodder.reanimated.anim.ScreenRules;
 import com.pycodder.reanimated.anim.CascadeTarget;
@@ -156,6 +157,10 @@ public abstract class ScreenMixin {
             // Направление перехода выставил уходивший экран — забираем его один раз,
             // чтобы следующий экран его уже не подхватил.
             reanimated$enterDir = reanimated$isContainer() ? 0 : Anim.takeEnterDir();
+        if (Anim.takeSkipOpen(this)) {
+            reanimated$openTime -= Anim.SKIP_OPEN_AGE_MS;
+            reanimated$enterDir = 0;
+        }
             // Экран попадает в список редактора настроек только после того, как игрок
             // его открыл: перечислить все экраны сборки заранее неоткуда.
             ScreenRules.remember(this, reanimated$title());
@@ -187,6 +192,9 @@ public abstract class ScreenMixin {
 
     @Inject(method = "renderWithTooltip", at = @At("RETURN"))
     private void reanimated$wrapTail(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        // Подсказку мог отменить другой мод, и наша трансформация осталась — снимаем её
+        // раньше своей, чтобы она не досталась тому, что рисуют после экрана.
+        while (TooltipAnim.takeLeak(graphics.pose())) UiTransform.popPopup(graphics.pose());
         if (reanimated$fwdPushed) {
             graphics.pose().popPose();
         }
