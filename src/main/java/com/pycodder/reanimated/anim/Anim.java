@@ -98,6 +98,15 @@ public final class Anim {
     public static ScreenOverride currentOverride = null;
 
     /**
+     * Игрок выключил анимацию текущего экрана в его настройках (F7). Тогда на экране не
+     * играет ничего: ни появление, ни наведение и нажатие кнопок, ни подсказки.
+     */
+    public static boolean screenTurnedOff() {
+        ScreenOverride o = currentOverride;
+        return o != null && o.animation == Toggle.OFF;
+    }
+
+    /**
      * С какой стороны пришёл текущий экран при переходе: +1 справа, -1 слева, 0 — не
      * переходом (экран открыт сам по себе). Выставляет {@code ScreenMixin} из
      * {@link #enterDir}, когда экран отрисовывается впервые.
@@ -847,6 +856,29 @@ public final class Anim {
         if (!transformActive(container)) return AnimationState.IDLE;
         return new AnimationState(true, isClosing(), isTransitioning(),
             presetProgress(container), slideX(container), slideY(container), scale(container));
+    }
+
+    /** Насколько «состарить» экран, который должен появиться без анимации: всё уже доиграло. */
+    public static final long SKIP_OPEN_AGE_MS = 60_000L;
+
+    /** Экран, который откроется сразу в покое, без анимации появления. */
+    private static Object skipOpenScreen = null;
+
+    public static boolean isRecipeViewer(Object screen) {
+        ScreenFlags f = ScreenFlags.of(screen);
+        return f != null && f.recipeViewer;
+    }
+
+    /** Следующий экран {@code screen} появится без анимации. */
+    public static void skipOpenFor(Object screen) {
+        skipOpenScreen = screen;
+    }
+
+    /** Должен ли только что открытый {@code screen} появиться без анимации. Сбрасывает отметку. */
+    public static boolean takeSkipOpen(Object screen) {
+        boolean skip = skipOpenScreen == screen;
+        skipOpenScreen = null;
+        return skip;
     }
 
     /** Сообщает расширениям, что экран начал появляться. */

@@ -82,10 +82,18 @@ public abstract class ScreenMixin {
 
     @Inject(method = "init(Lnet/minecraft/client/MinecraftClient;II)V", at = @At("TAIL"))
     private void reanimated$onInit(MinecraftClient client, int width, int height, CallbackInfo ci) {
+        // Экран может инициализировать вложенный экран — главный экран так поднимает
+        // уведомления Realms. Вложенный не показывается сам по себе: если бы он забрал
+        // направление входа, главный экран после «Готово» не въехал бы сбоку.
+        if (client.currentScreen != (Object) this) return;
         reanimated$openTime = System.currentTimeMillis();
         // Направление перехода выставил уходивший экран — забираем его один раз,
         // чтобы следующий экран его уже не подхватил.
         reanimated$enterDir = reanimated$isContainer() ? 0 : Anim.takeEnterDir();
+        if (Anim.takeSkipOpen(this)) {
+            reanimated$openTime -= Anim.SKIP_OPEN_AGE_MS;
+            reanimated$enterDir = 0;
+        }
         // Экран попадает в список редактора настроек только после того, как игрок
         // его открыл: перечислить все экраны сборки заранее неоткуда.
         ScreenRules.remember(this, reanimated$title());
