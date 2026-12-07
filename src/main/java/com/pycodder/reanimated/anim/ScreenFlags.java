@@ -43,6 +43,12 @@ public final class ScreenFlags {
         pvpClasses = Set.copyOf(pvp);
     }
 
+    /** Экраны просмотра рецептов: при смене рецепта мод открывает новый такой экран поверх старого. */
+    private static final Set<String> RECIPE_VIEWERS = Set.of(
+        "dev.emi.emi.screen.RecipeScreen",
+        "mezz.jei.gui.recipes.RecipesGui",
+        "me.shedaniel.rei.impl.client.gui.screen.AbstractDisplayViewingScreen");
+
     private static final ClassValue<ScreenFlags> CACHE = new ClassValue<>() {
         @Override
         protected ScreenFlags computeValue(Class<?> type) {
@@ -60,14 +66,17 @@ public final class ScreenFlags {
     public final boolean transient_;
     /** Экран, который в бою должен открываться мгновенно: инвентарь, контейнер, экран смерти. */
     public final boolean pvp;
+    /** Окно просмотра рецептов EMI, JEI или REI. */
+    public final boolean recipeViewer;
 
     private ScreenFlags(Class<?> cls) {
-        boolean chat = false, pause = false, temp = false, pvp = false;
+        boolean chat = false, pause = false, temp = false, pvp = false, recipes = false;
         for (Class<?> k = cls; k != null && k != Object.class; k = k.getSuperclass()) {
             if (chatClasses.contains(k)) chat = true;
             if (pauseClasses.contains(k)) pause = true;
             if (transientClasses.contains(k)) temp = true;
             if (pvpClasses.contains(k)) pvp = true;
+            if (RECIPE_VIEWERS.contains(k.getName())) recipes = true;
             String n = k.getSimpleName();
             if ("ChatScreen".equals(n)) chat = true;
             if ("GameMenuScreen".equals(n) || "PauseScreen".equals(n)) pause = true;
@@ -86,6 +95,7 @@ public final class ScreenFlags {
         this.pause = pause;
         this.transient_ = temp;
         this.pvp = pvp;
+        this.recipeViewer = recipes;
         this.vanilla = cls.getName().startsWith("net.minecraft.");
     }
 
