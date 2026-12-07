@@ -122,7 +122,7 @@ public abstract class HandledScreenMixin implements com.pycodder.reanimated.anim
     private void reanimated$pushHighlight(DrawContext context, Slot slot) {
         reanimated$highlightPushed = false;
         ReAnimatedConfig c = ReAnimatedConfig.get();
-        if (!c.slotHighlightEnabled || c.pvpMode) {
+        if (!c.slotHighlightEnabled || c.pvpMode || Anim.screenTurnedOff()) {
             reanimated$slotX = Float.NaN;
             return;
         }

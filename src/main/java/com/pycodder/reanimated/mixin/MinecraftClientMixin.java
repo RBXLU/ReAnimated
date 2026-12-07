@@ -102,6 +102,12 @@ public abstract class MinecraftClientMixin {
 
         Screen current = this.currentScreen;
         if (current == null || current == next) return;
+        // Смена рецепта в EMI, JEI или REI открывает новое окно рецептов вместо старого.
+        // Для игрока это листание внутри одного окна, поэтому экран меняется сразу, без анимации.
+        if (Anim.isRecipeViewer(current) && Anim.isRecipeViewer(next)) {
+            Anim.skipOpenFor(next);
+            return;
+        }
         // Переходы могли выключить (или включить) для одного из двух экранов.
         if (!Anim.transitionAllowed(current) || !Anim.transitionAllowed(next)) return;
         if (current instanceof HandledScreen || next instanceof HandledScreen) return;

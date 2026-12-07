@@ -1,5 +1,7 @@
 package com.pycodder.reanimated.mixin;
 
+import com.pycodder.reanimated.anim.Anim;
+
 import com.pycodder.reanimated.anim.Easing;
 import com.pycodder.reanimated.anim.TooltipAnim;
 import com.pycodder.reanimated.anim.UiTransform;
@@ -38,7 +40,7 @@ public abstract class DrawContextTooltipMixin {
                                         int x, int y, TooltipPositioner positioner,
                                         CallbackInfo ci) {
         ReAnimatedConfig c = ReAnimatedConfig.get();
-        if (!c.tooltipEnabled || c.pvpMode) return;
+        if (!c.tooltipEnabled || c.pvpMode || Anim.screenTurnedOff()) return;
 
         float p = TooltipAnim.progress(components == null ? 0 : components.size());
         if (p >= 1f) return; // подсказка уже «доехала» — кадр не трогаем вовсе
@@ -49,6 +51,7 @@ public abstract class DrawContextTooltipMixin {
         // Масштабируем вокруг точки, к которой подсказка привязана (курсор): так она
         // вырастает от предмета, а не из своего левого верхнего угла.
         UiTransform.pushPopup(((DrawContext) (Object) this).getMatrices(), x, y, scale, dy);
+        TooltipAnim.pushed(((DrawContext) (Object) this).getMatrices());
         reanimated$tooltipPushed = true;
     }
 
@@ -59,5 +62,6 @@ public abstract class DrawContextTooltipMixin {
         if (!reanimated$tooltipPushed) return;
         reanimated$tooltipPushed = false;
         UiTransform.popPopup(((DrawContext) (Object) this).getMatrices());
+        TooltipAnim.popped(((DrawContext) (Object) this).getMatrices());
     }
 }
