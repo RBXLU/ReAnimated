@@ -117,7 +117,7 @@ public abstract class HandledScreenMixin implements PanelBounds {
     private void reanimated$pushHighlight(GuiGraphics graphics, Slot slot) {
         reanimated$highlightPushed = false;
         ReAnimatedConfig c = ReAnimatedConfig.get();
-        if (!c.slotHighlightEnabled || c.pvpMode) {
+        if (!c.slotHighlightEnabled || c.pvpMode || Anim.screenTurnedOff()) {
             reanimated$slotX = Float.NaN;
             return;
         }
