@@ -86,14 +86,14 @@ public class AnimProfileEditorScreen extends Screen {
             this.label = label;
         }
 
-        private void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        private void extractRenderState(GuiGraphicsExtractor context) {
             if (label != null) {
                 context.fill(listX, y, listX + LABEL_W, y + 18, 0x33FFFFFF);
                 context.centeredText(font, label, listX + LABEL_W / 2, y + 5, 0xFFDDDDDD);
             }
             for (AbstractWidget w : widgets) {
-                if (w.visible) {
-                    w.extractRenderState(context, mouseX, mouseY, delta);
+                if (w.isVisible()) {
+                    w.extractRenderState(context);
                 }
             }
         }
@@ -152,7 +152,7 @@ public class AnimProfileEditorScreen extends Screen {
 
         fieldRow(Component.translatable("reanimated.editor.alpha"),
             floatField(LIST_W - LABEL_W, working.initialAlpha,
-                v -> working.initialAlpha = Mth.clamp(v, 0f, 1f)));
+                v -> working.initialAlpha = Math.clamp(v, 0f, 1f)));
 
         fieldRow(Component.translatable("reanimated.editor.cascade_delay"),
             intField(LIST_W - LABEL_W, working.cascadeDelayMs, v -> working.cascadeDelayMs = Math.max(0, v)));
@@ -240,7 +240,7 @@ public class AnimProfileEditorScreen extends Screen {
             boolean visible = row.y + 20 > listTop && row.y < listBottom;
             for (AbstractWidget w : row.widgets) {
                 w.setY(row.y);
-                w.visible = visible;
+                w.setVisible(visible);
             }
         }
     }
@@ -267,8 +267,8 @@ public class AnimProfileEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
 
         context.centeredText(font, this.title, this.width / 2, 12, 0xFFFFFFFF);
         context.centeredText(font, PARAMS, listX + LIST_W / 2, 30, 0xFFAAAAAA);
@@ -280,13 +280,13 @@ public class AnimProfileEditorScreen extends Screen {
         if (listBottom > listTop) {
             context.enableScissor(listX - 6, listTop, listX + LIST_W + 6, listBottom);
             for (Row row : rows) {
-                row.extractRenderState(context, mouseX, mouseY, delta);
+                row.extractRenderState(context);
             }
             context.disableScissor();
         }
 
         renderScrollbar(context);
-        renderPreview(context, delta);
+        renderPreview(context, context.partialTicks());
     }
 
     private void renderScrollbar(GuiGraphicsExtractor context) {
@@ -330,7 +330,7 @@ public class AnimProfileEditorScreen extends Screen {
             UiTransform.pivotScale(m, pivotX, pivotY, working.scaleXAt(e), working.scaleYAt(e));
             button.setAlpha(working.alphaAt(e));
             // Мышь за пределами экрана: превью не должно подсвечиваться под курсором.
-            button.extractRenderState(context, -1, -1, delta);
+            button.extractRenderState(context);
             button.setAlpha(1f);
             m.popMatrix();
         }
@@ -340,7 +340,7 @@ public class AnimProfileEditorScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (mouseX >= listX - 6 && mouseX <= listX + LIST_W + 6 && mouseY >= listTop && mouseY <= listBottom) {
-            scroll = Mth.clamp(scroll - verticalAmount * (ROW_H / 2.0), 0, maxScroll());
+            scroll = Math.clamp(scroll - verticalAmount * (ROW_H / 2.0), 0, maxScroll());
             layout();
             return true;
         }
@@ -360,8 +360,8 @@ public class AnimProfileEditorScreen extends Screen {
         for (Row row : rows) {
             if (!row.fullyVisible()) {
                 for (AbstractWidget w : row.widgets) {
-                    if (w.visible) {
-                        w.visible = false;
+                    if (w.isVisible()) {
+                        w.setVisible(false);
                         hidden.add(w);
                     }
                 }
@@ -369,7 +369,7 @@ public class AnimProfileEditorScreen extends Screen {
         }
         boolean handled = super.mouseClicked(event, doubled);
         for (AbstractWidget w : hidden) {
-            w.visible = true;
+            w.setVisible(true);
         }
         return handled;
     }

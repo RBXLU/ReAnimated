@@ -103,7 +103,7 @@ public abstract class ClickableWidgetMixin implements CascadeTarget {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void reanimated$preRender(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void reanimated$preRender(GuiGraphicsExtractor extractor, CallbackInfo ci) {
         reanimated$pushed = 0;
         reanimated$savedAlpha = -1f;
         if (Anim.screenTurnedOff()) return;
@@ -200,7 +200,7 @@ public abstract class ClickableWidgetMixin implements CascadeTarget {
     }
 
     @Inject(method = "extractRenderState", at = @At("RETURN"))
-    private void reanimated$postRender(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void reanimated$postRender(GuiGraphicsExtractor extractor, CallbackInfo ci) {
         while (reanimated$pushed > 0) {
             extractor.pose().popMatrix();
             reanimated$pushed--;

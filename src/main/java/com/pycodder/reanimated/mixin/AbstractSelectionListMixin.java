@@ -102,9 +102,8 @@ public abstract class AbstractSelectionListMixin {
         }
     }
 
-    @Inject(method = "extractItem(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIFLnet/minecraft/client/gui/components/AbstractSelectionList$Entry;)V", at = @At("HEAD"))
-    private void reanimated$rowHead(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta,
-                                    @Coerce Object entry, CallbackInfo ci) {
+    @Inject(method = "extractItem(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/components/AbstractSelectionList$Entry;)V", at = @At("HEAD"))
+    private void reanimated$rowHead(GuiGraphicsExtractor context, @Coerce Object entry, CallbackInfo ci) {
         // В этой сигнатуре номера строки нет — ищем его перебором, но только пока
         // каскад идёт: без этого перебор шёл бы на каждый кадр открытого экрана.
         if (!reanimated$rowsAnimating()) {
@@ -114,9 +113,8 @@ public abstract class AbstractSelectionListMixin {
         reanimated$begin(context, this.children().indexOf(entry));
     }
 
-    @Inject(method = "extractItem(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIFLnet/minecraft/client/gui/components/AbstractSelectionList$Entry;)V", at = @At("RETURN"))
-    private void reanimated$rowTail(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta,
-                                    @Coerce Object entry, CallbackInfo ci) {
+    @Inject(method = "extractItem(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/components/AbstractSelectionList$Entry;)V", at = @At("RETURN"))
+    private void reanimated$rowTail(GuiGraphicsExtractor context, @Coerce Object entry, CallbackInfo ci) {
         reanimated$end(context);
     }
 }

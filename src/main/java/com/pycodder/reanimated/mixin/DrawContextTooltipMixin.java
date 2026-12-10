@@ -37,16 +37,15 @@ public abstract class DrawContextTooltipMixin {
     @Unique private boolean reanimated$tooltipPushed = false;
 
     /*
-     * В 26.3 у tooltip(...) появился последний boolean: он добавляет отступ в пару
-     * пикселей под первой строкой подсказки. На анимацию он не влияет — подсказка
-     * масштабируется и сдвигается целиком, — но хендлер обязан принять его, иначе
-     * инжектор не совпадёт с сигнатурой.
+     * Последний int у tooltip(...) задаёт отступ под первой строкой подсказки. На
+     * анимацию он не влияет — подсказка масштабируется и сдвигается целиком, — но
+     * хендлер обязан принять его, иначе инжектор не совпадёт с сигнатурой.
      */
     @Inject(method = "tooltip", at = @At("HEAD"))
     private void reanimated$tooltipHead(Font font, List<ClientTooltipComponent> components,
                                         int x, int y, ClientTooltipPositioner positioner,
                                         Identifier texture,
-                                        boolean spacedTitle,
+                                        int titleGap,
                                         CallbackInfo ci) {
         ReAnimatedConfig c = ReAnimatedConfig.get();
         if (!c.tooltipEnabled || c.pvpMode || Anim.screenTurnedOff()) return;
@@ -67,7 +66,7 @@ public abstract class DrawContextTooltipMixin {
     private void reanimated$tooltipTail(Font font, List<ClientTooltipComponent> components,
                                         int x, int y, ClientTooltipPositioner positioner,
                                         Identifier texture,
-                                        boolean spacedTitle,
+                                        int titleGap,
                                         CallbackInfo ci) {
         if (!reanimated$tooltipPushed) return;
         reanimated$tooltipPushed = false;

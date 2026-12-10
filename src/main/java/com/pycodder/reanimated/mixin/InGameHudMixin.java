@@ -31,9 +31,9 @@ public abstract class InGameHudMixin {
 
     /** Второй вызов blitSprite в renderHotbar — рамка выбранного слота. */
     @Inject(method = "extractItemHotbar", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
         ordinal = 1))
-    private void reanimated$selectionPush(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
+    private void reanimated$selectionPush(GuiGraphicsExtractor context, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
         float dx = HudAnim.selectionOffset(client.player.getInventory().getSelectedSlot());
@@ -44,9 +44,9 @@ public abstract class InGameHudMixin {
     }
 
     @Inject(method = "extractItemHotbar", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
         ordinal = 1, shift = At.Shift.AFTER))
-    private void reanimated$selectionPop(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
+    private void reanimated$selectionPop(GuiGraphicsExtractor context, CallbackInfo ci) {
         if (reanimated$selPushed) {
             context.pose().popMatrix();
             reanimated$selPushed = false;

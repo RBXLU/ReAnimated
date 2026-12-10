@@ -75,13 +75,13 @@ public abstract class AdvancementTabMixin {
         }
     }
 
-    @Inject(method = "extractTab(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIZ)V", at = @At("HEAD"))
-    private void reanimated$tabHead(GuiGraphicsExtractor context, int x, int y, int w, int h, boolean selected, CallbackInfo ci) {
+    @Inject(method = "extractTab(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIZ)V", at = @At("HEAD"))
+    private void reanimated$tabHead(GuiGraphicsExtractor context, int x, int y, boolean selected, CallbackInfo ci) {
         reanimated$begin(context);
     }
 
-    @Inject(method = "extractTab(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIZ)V", at = @At("RETURN"))
-    private void reanimated$tabTail(GuiGraphicsExtractor context, int x, int y, int w, int h, boolean selected, CallbackInfo ci) {
+    @Inject(method = "extractTab(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIZ)V", at = @At("RETURN"))
+    private void reanimated$tabTail(GuiGraphicsExtractor context, int x, int y, boolean selected, CallbackInfo ci) {
         reanimated$end(context);
     }
 

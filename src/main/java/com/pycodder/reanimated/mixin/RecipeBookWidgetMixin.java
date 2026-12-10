@@ -10,7 +10,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import org.joml.Matrix3x2fStack;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -31,27 +30,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(RecipeBookComponent.class)
 public abstract class RecipeBookWidgetMixin {
 
-    @Shadow public abstract boolean isVisible();
+    /** Окно рисуется только пока открыто; пауза дольше этой значит, что его закрывали. */
+    @Unique private static final long REANIMATED$REOPEN_GAP_MS = 150L;
 
     @Unique private boolean reanimated$pushed = false;
     @Unique private boolean reanimated$appeared = false;
-    @Unique private boolean reanimated$wasOpen = false;
+    @Unique private long reanimated$lastFrame = 0L;
     @Unique private long reanimated$openedAt = 0L;
 
-    @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void reanimated$bookHead(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    @Inject(method = "extractWidgetRenderState", at = @At("HEAD"))
+    private void reanimated$bookHead(GuiGraphicsExtractor extractor, CallbackInfo ci) {
         reanimated$pushed = false;
         reanimated$appeared = false;
 
-        boolean open = this.isVisible();
-        if (!open) {
-            reanimated$wasOpen = false;
-            return;
-        }
-        if (!reanimated$wasOpen) {
-            reanimated$wasOpen = true;
-            reanimated$openedAt = Anim.now();
-        }
+        long now = Anim.now();
+        if (now - reanimated$lastFrame > REANIMATED$REOPEN_GAP_MS) reanimated$openedAt = now;
+        reanimated$lastFrame = now;
 
         Object screen = Anim.currentScreen;
         if (screen == null) return;
@@ -81,8 +75,8 @@ public abstract class RecipeBookWidgetMixin {
         reanimated$appeared = true;
     }
 
-    @Inject(method = "extractRenderState", at = @At("RETURN"))
-    private void reanimated$bookTail(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    @Inject(method = "extractWidgetRenderState", at = @At("RETURN"))
+    private void reanimated$bookTail(GuiGraphicsExtractor extractor, CallbackInfo ci) {
         Matrix3x2fStack m = extractor.pose();
         if (reanimated$appeared) {
             reanimated$appeared = false;

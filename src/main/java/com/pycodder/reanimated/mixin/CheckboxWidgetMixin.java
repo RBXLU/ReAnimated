@@ -30,9 +30,9 @@ public abstract class CheckboxWidgetMixin extends AbstractWidget {
 
     /** Первый вызов blitSprite в extractContents — сам квадрат с отметкой. */
     @Inject(method = "extractContents", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
         ordinal = 0))
-    private void reanimated$boxPush(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void reanimated$boxPush(GuiGraphicsExtractor context, CallbackInfo ci) {
         if (reanimated$toggled == 0L) return;
         float s = WidgetAnim.checkScale(System.currentTimeMillis() - reanimated$toggled);
         if (s == 1f) {
@@ -49,9 +49,9 @@ public abstract class CheckboxWidgetMixin extends AbstractWidget {
     }
 
     @Inject(method = "extractContents", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
         ordinal = 0, shift = At.Shift.AFTER))
-    private void reanimated$boxPop(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void reanimated$boxPop(GuiGraphicsExtractor context, CallbackInfo ci) {
         if (reanimated$pushed) {
             context.pose().popMatrix();
             reanimated$pushed = false;

@@ -141,7 +141,7 @@ public class AnimationStudioScreen extends Screen {
         slider("reanimated.studio.scale_y", "", 0.2f, 2f, false, working.scaleY,
             v -> working.scaleY = v);
         slider("reanimated.studio.alpha", "", 0f, 1f, false, working.initialAlpha,
-            v -> working.initialAlpha = Mth.clamp(v, 0f, 1f));
+            v -> working.initialAlpha = Math.clamp(v, 0f, 1f));
         slider("reanimated.studio.cascade_delay", " ms", 0, 200, true, working.cascadeDelayMs,
             v -> working.cascadeDelayMs = Math.max(0, Math.round(v)));
 
@@ -237,7 +237,7 @@ public class AnimationStudioScreen extends Screen {
         private FloatSlider(Component label, String unit, float min, float max, boolean integer,
                             float current, Consumer<Float> setter) {
             super(listX, 0, listW, 20, Component.empty(),
-                Mth.clamp((current - min) / (max - min), 0f, 1f));
+                Math.clamp((current - min) / (max - min), 0f, 1f));
             this.label = label;
             this.unit = unit;
             this.min = min;
@@ -282,7 +282,7 @@ public class AnimationStudioScreen extends Screen {
             item.y = y;
             if (item.widget != null) {
                 item.widget.setY(y);
-                item.widget.visible = y + 20 > listTop && y < listBottom;
+                item.widget.setVisible(y + 20 > listTop && y < listBottom);
             }
             y += item.height();
         }
@@ -319,8 +319,8 @@ public class AnimationStudioScreen extends Screen {
     // ------------------------------------------------------------------ render
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
 
         context.centeredText(font, this.title, this.width / 2, 12, 0xFFFFFFFF);
         context.centeredText(font,
@@ -336,8 +336,8 @@ public class AnimationStudioScreen extends Screen {
                     if (item.y + HEADER_H > listTop && item.y < listBottom) {
                         context.text(font, item.header, listX, item.y + 3, 0xFFFFCC66);
                     }
-                } else if (item.widget.visible) {
-                    item.widget.extractRenderState(context, mouseX, mouseY, delta);
+                } else if (item.widget.isVisible()) {
+                    item.widget.extractRenderState(context);
                 }
             }
             context.disableScissor();
@@ -345,7 +345,7 @@ public class AnimationStudioScreen extends Screen {
         renderScrollbar(context);
 
         renderGraph(context);
-        renderPreviews(context, delta);
+        renderPreviews(context, context.partialTicks());
     }
 
     private void renderScrollbar(GuiGraphicsExtractor context) {
@@ -404,7 +404,7 @@ public class AnimationStudioScreen extends Screen {
         int total = working.totalMs(PREVIEW_ELEMENTS);
         float loop = loopElapsed(total);
         float openMs = Math.min(loop, working.durationMs);
-        float tNow = Mth.clamp(openMs / Math.max(1, working.durationMs), 0f, 1f);
+        float tNow = Math.clamp(openMs / Math.max(1, working.durationMs), 0f, 1f);
         int mx = x0 + Math.round(tNow * gw);
         context.fill(mx, y0, mx + 1, y1, 0x66FFFFFF);
         int my = valueToY(working.easing.apply(tNow), y0, gh, vMin, vMax);
@@ -486,7 +486,7 @@ public class AnimationStudioScreen extends Screen {
     }
 
     private static int argb(int rgb, float alpha) {
-        int a = Math.round(Mth.clamp(alpha, 0f, 1f) * 255f);
+        int a = Math.round(Math.clamp(alpha, 0f, 1f) * 255f);
         return (a << 24) | (rgb & 0xFFFFFF);
     }
 
@@ -495,7 +495,7 @@ public class AnimationStudioScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (mouseX >= listX - 6 && mouseX <= listX + listW + 6 && mouseY >= listTop && mouseY <= listBottom) {
-            scroll = Mth.clamp(scroll - verticalAmount * (ROW_H / 2.0), 0, maxScroll());
+            scroll = Math.clamp(scroll - verticalAmount * (ROW_H / 2.0), 0, maxScroll());
             layout();
             return true;
         }
@@ -513,15 +513,15 @@ public class AnimationStudioScreen extends Screen {
         // попадёт в невидимую часть строки поверх кнопок под списком.
         List<AbstractWidget> hidden = new ArrayList<>();
         for (Item item : items) {
-            if (item.widget != null && item.widget.visible
+            if (item.widget != null && item.widget.isVisible()
                     && !(item.y >= listTop && item.y + 20 <= listBottom)) {
-                item.widget.visible = false;
+                item.widget.setVisible(false);
                 hidden.add(item.widget);
             }
         }
         boolean handled = super.mouseClicked(event, doubled);
         for (AbstractWidget w : hidden) {
-            w.visible = true;
+            w.setVisible(true);
         }
         return handled;
     }

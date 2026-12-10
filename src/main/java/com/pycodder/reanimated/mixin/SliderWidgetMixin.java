@@ -43,9 +43,9 @@ public abstract class SliderWidgetMixin extends AbstractWidget {
 
     /** Второй вызов blitSprite в extractWidgetRenderState — ручка. */
     @Inject(method = "extractWidgetRenderState", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
         ordinal = 1))
-    private void reanimated$handlePush(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void reanimated$handlePush(GuiGraphicsExtractor context, CallbackInfo ci) {
         boolean dragging = System.currentTimeMillis() - reanimated$dragTime < REANIMATED$DRAG_MS;
         float shown = reanimated$handle.step((float) this.value, dragging);
         float dx = (shown - (float) this.value) * (this.width - 8);
@@ -56,9 +56,9 @@ public abstract class SliderWidgetMixin extends AbstractWidget {
     }
 
     @Inject(method = "extractWidgetRenderState", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
         ordinal = 1, shift = At.Shift.AFTER))
-    private void reanimated$handlePop(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void reanimated$handlePop(GuiGraphicsExtractor context, CallbackInfo ci) {
         if (reanimated$pushed) {
             context.pose().popMatrix();
             reanimated$pushed = false;

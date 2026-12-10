@@ -110,7 +110,7 @@ public abstract class ScreenMixin {
         List<AbstractWidget> widgets = new ArrayList<>();
         for (GuiEventListener e : self.children()) {
             // Фреймы-списки мод не анимирует вовсе — они и шага в каскаде не занимают.
-            if (e instanceof AbstractWidget w && w.visible && !(e instanceof AbstractContainerWidget)) {
+            if (e instanceof AbstractWidget w && w.isVisible() && !(e instanceof AbstractContainerWidget)) {
                 widgets.add(w);
             }
         }
@@ -123,7 +123,7 @@ public abstract class ScreenMixin {
     }
 
     @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"), cancellable = true)
-    private void reanimated$wrapHead(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void reanimated$wrapHead(GuiGraphicsExtractor extractor, CallbackInfo ci) {
         // Закрытие этого экрана доиграло в прошлом кадре — выполняем его сейчас, до того
         // как экран что-либо нарисует, и сам экран в этот кадр уже не рисуем
         // (см. Anim.closeReadyScreen). Наш инжектор стоит первым (priority 1500), так что
@@ -180,7 +180,7 @@ public abstract class ScreenMixin {
     }
 
     @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("RETURN"))
-    private void reanimated$wrapTail(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void reanimated$wrapTail(GuiGraphicsExtractor extractor, CallbackInfo ci) {
         if (reanimated$fwdPushed) {
             extractor.pose().popMatrix();
         }
@@ -221,7 +221,7 @@ public abstract class ScreenMixin {
     }
 
     @Inject(method = "extractBackground", at = @At("HEAD"))
-    private void reanimated$bgHead(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void reanimated$bgHead(GuiGraphicsExtractor extractor, CallbackInfo ci) {
         boolean container = reanimated$isContainer();
         reanimated$bgPushed = Anim.transformActive(container) && Anim.shouldAnimate(this);
         if (reanimated$bgPushed) {
@@ -230,7 +230,7 @@ public abstract class ScreenMixin {
     }
 
     @Inject(method = "extractBackground", at = @At("RETURN"))
-    private void reanimated$bgTail(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void reanimated$bgTail(GuiGraphicsExtractor extractor, CallbackInfo ci) {
         if (reanimated$bgPushed) {
             UiTransform.popBase(extractor.pose());
         }

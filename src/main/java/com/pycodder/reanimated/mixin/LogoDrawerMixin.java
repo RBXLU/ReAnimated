@@ -6,8 +6,8 @@ import com.pycodder.reanimated.anim.LogoLetters;
 import com.pycodder.reanimated.anim.LogoStyle;
 import com.pycodder.reanimated.config.ReAnimatedConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.LogoRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2fStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -118,7 +118,7 @@ public class LogoDrawerMixin {
                 m.scale(p.scaleXAt(eased), p.scaleYAt(eased));
                 m.translate(-px, -py);
             }
-            extractor.blit(RenderPipelines.GUI_TEXTURED, letters[i], boxX, boxY, 0f, 0f,
+            extractor.blit(GuiPipeline.TEXTURED, letters[i], boxX, boxY, 0f, 0f,
                     LogoLetters.LOGO_WIDTH, LogoLetters.LOGO_HEIGHT,
                     LogoLetters.LOGO_WIDTH, LogoLetters.LOGO_TEXTURE_HEIGHT, reanimated$argb(a));
             if (!identity) {
@@ -126,7 +126,7 @@ public class LogoDrawerMixin {
             }
         }
         // edition-текст ("Java Edition")
-        extractor.blit(RenderPipelines.GUI_TEXTURED, LogoRenderer.MINECRAFT_EDITION,
+        extractor.blit(GuiPipeline.TEXTURED, LogoRenderer.MINECRAFT_EDITION,
                 screenWidth / 2 - 64, boxY + LogoLetters.LOGO_HEIGHT - 7, 0f, 0f,
                 128, 14, 128, 16, reanimated$argb(alpha));
     }

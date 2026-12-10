@@ -1,8 +1,7 @@
 package com.pycodder.reanimated.mixin;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.pycodder.reanimated.anim.WidgetAnim;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -36,7 +35,7 @@ public abstract class TextFieldWidgetMixin extends AbstractWidget {
     }
 
     @ModifyArg(method = "extractWidgetRenderState", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
         ordinal = 0), index = 1)
     private Identifier reanimated$baseFrame(Identifier id) {
         reanimated$glow = reanimated$focus.step(isFocused() ? 1f : 0f, false);
@@ -45,11 +44,11 @@ public abstract class TextFieldWidgetMixin extends AbstractWidget {
     }
 
     @Inject(method = "extractWidgetRenderState", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
         ordinal = 0, shift = At.Shift.AFTER))
-    private void reanimated$glowFrame(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void reanimated$glowFrame(GuiGraphicsExtractor context, CallbackInfo ci) {
         if (!WidgetAnim.enabled() || reanimated$glow < 0.01f) return;
-        RenderPipeline pipeline = RenderPipelines.GUI_TEXTURED;
+        GuiPipeline pipeline = GuiPipeline.TEXTURED;
         context.blitSprite(pipeline, SPRITES.get(isActive(), true),
             getX(), getY(), getWidth(), getHeight(), (Math.round(reanimated$glow * 255f) << 24) | 0x00FFFFFF);
     }
