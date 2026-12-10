@@ -19,7 +19,7 @@ With a mod that draws its own tooltips (Obscure Tooltips, Tooltip Overhaul and s
 On 1.21.1 – 1.21.7, leaving a menu with **Done** brought the title screen back without its slide-in. Fixed.
 
 ### Versions
-- Fabric / Quilt with Fabric API: 1.21.1 – 1.21.11, 26.1.2, 26.2, 26.3
+- Fabric / Quilt with Fabric API: 1.21.1 – 1.21.11, 26.1.2, 26.2, 26.3, 26.4
 - Client-side only. Your config carries over as is.
 
 ---
@@ -39,5 +39,5 @@ On 1.21.1 – 1.21.7, leaving a menu with **Done** brought the title screen back
 На 1.21.1 – 1.21.7 после выхода из меню кнопкой **Готово** главный экран появлялся без въезда сбоку. Исправлено.
 
 ### Версии
-- Fabric / Quilt с Fabric API: 1.21.1 – 1.21.11, 26.1.2, 26.2, 26.3
+- Fabric / Quilt с Fabric API: 1.21.1 – 1.21.11, 26.1.2, 26.2, 26.3, 26.4
 - Мод только клиентский. Конфиг переносится как есть.
